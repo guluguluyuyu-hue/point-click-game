@@ -1,0 +1,182 @@
+/* The Last Light — painted dusk palette, chunky readable type, no network. */
+:root {
+  --ink: #1c2233;
+  --paper: #f6ead2;
+  --dusk: #2b3350;
+  --dusk-deep: #171d31;
+  --gold: #f4b942;
+  --gold-soft: #ffd97a;
+  --sea: #3d6b7a;
+  --rust: #c65b3c;
+  --panel: #232a44;
+  --panel-line: #3a4468;
+  --muted: #aab0c6;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #10142a; }
+body {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: var(--paper);
+  display: flex; align-items: center; justify-content: center;
+}
+#stage {
+  position: relative;
+  width: min(1280px, 100vw);
+  height: min(800px, 100vh);
+  background: linear-gradient(180deg, #1a2140 0%, #232c52 55%, #10142a 100%);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 0 60px rgba(0, 0, 0, .6);
+}
+#scene-wrap { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+#scene, #scene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#hotspots { position: absolute; inset: 0; }
+.hotspot {
+  position: absolute;
+  background: transparent;
+  border: 2px dashed transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  padding: 0;
+  transition: border-color .18s ease, background .18s ease;
+}
+.hotspot::after {
+  content: "✦";
+  position: absolute; right: 6px; top: 2px;
+  color: var(--gold-soft);
+  font-size: 20px;
+  text-shadow: 0 0 10px var(--gold), 0 0 3px var(--gold);
+  animation: twinkle 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+.hotspot:hover, .hotspot:focus-visible {
+  border-color: var(--gold-soft);
+  background: rgba(244, 185, 66, .14);
+  outline: none;
+}
+.hotspot:hover::after, .hotspot:focus-visible::after { animation: none; transform: scale(1.35); }
+@keyframes twinkle { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+#cursor-tip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--dusk-deep);
+  color: var(--gold-soft);
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 14px;
+  font-style: italic;
+  white-space: nowrap;
+  z-index: 5;
+  transform: translate(14px, 14px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .5);
+}
+#dialogue {
+  flex: 0 0 92px;
+  display: flex; gap: 14px; align-items: center;
+  background: var(--panel);
+  border-top: 2px solid var(--panel-line);
+  padding: 10px 18px;
+}
+#speaker-face {
+  flex: 0 0 64px; width: 64px; height: 64px;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  background: var(--dusk-deep);
+  overflow: hidden;
+}
+#speaker-face svg { width: 100%; height: 100%; display: block; }
+#dialogue-text { flex: 1 1 auto; min-width: 0; }
+#speaker-name {
+  font-size: 12px; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--gold); font-weight: bold; margin-bottom: 3px;
+  font-family: 'Trebuchet MS', Verdana, sans-serif;
+}
+#dialogue-line { margin: 0; font-size: 17px; line-height: 1.45; font-style: italic; }
+#hint-button {
+  flex: 0 0 auto;
+  font-family: 'Trebuchet MS', Verdana, sans-serif;
+  font-size: 14px; font-weight: bold;
+  color: var(--dusk-deep); background: var(--gold);
+  border: none; border-radius: 999px; padding: 9px 18px; cursor: pointer;
+}
+#hint-button:hover { background: var(--gold-soft); }
+#inventory {
+  flex: 0 0 76px;
+  display: flex; gap: 10px; align-items: center;
+  background: #141a30;
+  border-top: 2px solid var(--panel-line);
+  padding: 8px 18px;
+}
+#inventory::before {
+  content: "SATCHEL";
+  font-family: 'Trebuchet MS', Verdana, sans-serif;
+  font-size: 11px; letter-spacing: .2em; color: var(--muted);
+  margin-right: 6px;
+}
+.inv-slot {
+  width: 58px; height: 58px;
+  border: 2px solid var(--panel-line);
+  border-radius: 12px;
+  background: #1e2542;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+}
+.inv-slot svg { width: 42px; height: 42px; }
+.inv-slot.empty { cursor: default; opacity: .45; }
+.inv-slot.empty::after { content: "·"; color: var(--muted); font-size: 28px; }
+.inv-slot.selected { border-color: var(--gold); background: #33291a; box-shadow: 0 0 0 2px var(--gold), 0 0 16px rgba(244, 185, 66, .5); }
+.inv-slot:hover:not(.empty) { border-color: var(--gold-soft); }
+.inv-label {
+  position: absolute; left: 50%; bottom: -2px; transform: translate(-50%, 100%);
+  font-family: 'Trebuchet MS', Verdana, sans-serif;
+  font-size: 11px; color: var(--gold-soft); white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.inv-slot:hover .inv-label, .inv-slot.selected .inv-label { opacity: 1; }
+.overlay {
+  position: absolute; inset: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(10, 13, 30, .72);
+  backdrop-filter: blur(2px);
+}
+.overlay[hidden] { display: none; }
+.overlay-card {
+  max-width: 620px; width: calc(100% - 48px);
+  background: linear-gradient(180deg, #2a3358, #1d2440);
+  border: 2px solid var(--gold);
+  border-radius: 18px;
+  padding: 28px 34px 26px;
+  text-align: center;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .65);
+}
+.overlay-card.win { border-color: var(--gold-soft); background: linear-gradient(180deg, #3a2f14, #241d0e); }
+.eyebrow {
+  margin: 0 0 6px; font-family: 'Trebuchet MS', Verdana, sans-serif;
+  font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: var(--gold);
+}
+.overlay-card h1 {
+  margin: 0 0 2px; font-size: 46px; line-height: 1.05; font-weight: normal;
+  color: var(--gold-soft); text-shadow: 0 3px 0 rgba(0, 0, 0, .35);
+}
+.subtitle { margin: 0 0 14px; font-style: italic; color: var(--muted); font-size: 16px; }
+.story { margin: 0 0 16px; font-size: 17px; line-height: 1.55; }
+.howto {
+  margin: 0 auto 18px; padding: 0; list-style: none; text-align: left;
+  max-width: 480px; font-size: 14.5px; line-height: 1.5; color: #d8dceb;
+}
+.howto li { margin: 5px 0; padding-left: 20px; position: relative; }
+.howto li::before { content: "✦"; position: absolute; left: 0; color: var(--gold); }
+.howto b { color: var(--gold-soft); }
+#begin-button, #again-button {
+  font-family: 'Trebuchet MS', Verdana, sans-serif;
+  font-size: 18px; font-weight: bold;
+  color: var(--dusk-deep); background: var(--gold);
+  border: none; border-radius: 999px; padding: 13px 34px; cursor: pointer;
+}
+#begin-button:hover, #again-button:hover { background: var(--gold-soft); transform: translateY(-1px); }
+.fine { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); font-style: italic; }
+.stats { font-family: 'Trebuchet MS', Verdana, sans-serif; font-size: 15px; color: var(--gold-soft); }
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
